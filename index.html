@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LCS SHOP</title>
 <style>
-:root{--pink:#2a52c9;--pink2:#5b82e6;--bg:#0b0614;--card:#160b1f;--card2:#1d1029;--line:#3a1c46;--txt:#f2e9f6;--mut:#a98fb8}
+:root{--pink:#2a52c9;--pink2:#7b94de;--bg:#0b0614;--card:#160b1f;--card2:#1d1029;--line:#3a1c46;--txt:#f2e9f6;--mut:#a98fb8}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--txt);font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
@@ -241,7 +241,7 @@ function shareRef(){var t=refLinkText();if(t)window.open('https://t.me/share/url
 
 var SHOP="LCS SHOP", CONTACT="@FostixoT", CONTACT_LINK="FostixoT", BOTUSER="LcsShop_Bot";
 var PRODUCTS=[{"name": "Злая Монашка", "price": 500, "category": "Жидкости", "brand": "Злая Монашка", "strength": 80, "stock": 100, "hit": true, "emoji": "😈", "flavors": ["Арбуз дыня жвачка", "Виноградная жвачка", "Смородиновый холс", "Мятная жвачка", "Чупа-чупс с колой", "Кислый скитлс черешня", "Клубничный бабл гам", "Черничный бабл гам", "Хубба Буба кислое яблоко", "Цитрусовый бабл гам", "Ягодная жвачка", "Кислый земляничный чупа-чупс", "Кислая мармеладная лента"], "photo": "photos/zlaya-monashka.jpg", "id": 0}, {"name": "LIT Energy LOOP", "price": 400, "category": "Никотиновые пластинки", "brand": "LIT", "strength": 5, "stock": 100, "hit": true, "emoji": "⚡", "flavors": ["Malina Crush", "Citrus Punch", "Strawberry Bubble gum", "60 порций в пачке"], "photo": "photos/lit-loop.jpg", "id": 1}, {"name": "Картриджи XROS", "price": 350, "category": "Картриджи", "brand": "Vaporesso", "stock": 100, "hit": false, "emoji": "🔄", "flavors": ["0.6 Ом", "0.4 Ом"], "photo": "photos/kartridzhi-xros.jpg", "id": 2}, {"name": "XROS 6 Mini", "price": 1700, "category": "POD-системы", "brand": "Vaporesso", "stock": 100, "hit": false, "emoji": "💨", "flavors": ["Plume Blue", "Pink", "White"], "photo": "photos/xros-6-mini.jpg", "id": 3}, {"name": "Милфа Horny", "price": 500, "category": "Жидкости", "brand": "Милфа", "strength": 90, "stock": 100, "hit": true, "emoji": "😈", "flavors": ["Monster Персик", "Monster Ягодная Шипучка", "Виноградная Шипучка", "DR.PEPPER ВИШНЯ", "Кислый Скитлс", "Свежий Арбуз Смузи", "Пинаколада с Тропиками", "Редбулл Ягоды", "Мармеладный Персик", "Цитрусовый бабл гам", "Черничный Джуси", "Тропические Мармеладки", "Ягодный ЧупаЧупс", "Лит Энерджи Ягоды", "Цитрусовая Шипучка", "Лимонад из Диких Ягод", "Конфеты Клубничный Киви", "Мармеладные Мишки", "Ягодная Гозировка", "Освежающая Кока-Кола", "Monster манго"], "photo": "photos/zlaya-milfa.jpg", "id": 4}, {"name": "HQD Rifle (2 картриджа в комплекте)", "price": 300, "category": "POD-системы", "brand": "HQD", "stock": 100, "hit": true, "emoji": "💨", "flavors": ["Бургундский красный", "Стальной синий", "Изумрудный зеленый", "Закатный золотой", "Благородный пурпурный"], "photo": "photos/hqd-rifle.jpg", "id": 5}];
-var CATS=["Жидкости", "Одноразовые", "POD-системы", "Картриджи", "Испарители", "Пластилины", "Снюс", "Сигареты", "Расходники", "Пиротехника"];
+var HELLO_B=! Рады видеть в LCS SHOP,CATS=["Жидкости", "одноразовые", "POD-Системы", "Картриджи", "Испарители", "Никотиновые пластинки", "снюс"],STHR=80;
 var cart={}, state={cat:"all",str:"all",brand:"all",sort:null,stockOnly:false,q:""};
 function fmt(n){return n.toLocaleString("ru-RU")+" ₽"}
 function esc(s){return (s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
@@ -251,7 +251,7 @@ try{if(localStorage&&localStorage.lcs18)document.getElementById("agegate").style
 // приветствие и аватар
 try{var t=window.Telegram&&Telegram.WebApp;if(t){t.expand();t.ready();
  var u=t.initDataUnsafe&&t.initDataUnsafe.user;
- if(u){document.getElementById("greet").innerHTML="Привет, <b>"+(u.username?("@"+u.username):u.first_name)+"</b>! Рады видеть в "+SHOP;
+ if(u){document.getElementById("greet").innerHTML="Привет, <b>"+(u.username?("@"+u.username):u.first_name)+"</b>"+HELLO_B;
   if(u.photo_url)document.getElementById("avatar").innerHTML='<img src="'+u.photo_url+'">';
   else if(u.first_name)document.getElementById("avatar").textContent=u.first_name[0].toUpperCase();}
 }}catch(e){}
@@ -317,7 +317,7 @@ function cz(k,d){k=decodeURIComponent(k);cart[k].q+=d;if(cart[k].q<=0)delete car
 var secB=document.createElement("section");secB.id="brands";secB.style.marginTop="60px";
 var bh='<div class="eyebrow">БРЕНДЫ</div><h1 class="big">Кто у нас на полке.</h1><div class="chiprow">';
 var allB=[];PRODUCTS.forEach(function(p){if(allB.indexOf(p.brand)<0)allB.push(p.brand)});
-allB.forEach(function(b){bh+='<span class="chip" onclick="state.brand=\''+b.replace(/'/g,"\\'")+'\';state.cat=\'Жидкости\';renderCats();render();go(\'#catalog\')">'+esc(b)+"</span>"});
+allB.forEach(function(b){bh+='<span class="chip" onclick="state.brand=\''+b.replace(/'/g,"\\'")+'\';renderCats();render();go(\'#catalog\')">'+esc(b)+"</span>"});
 secB.innerHTML=bh+"</div>";document.querySelector("#catalog").parentNode.appendChild(secB);
 
 renderCats();render();updBadge();
