@@ -404,6 +404,7 @@ function checkout(){
 <style>
 .snowfall{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .snowfall i{position:absolute;top:-12px;display:block;border-radius:50%;background:#fff;filter:blur(.4px);animation:fall linear infinite}
+.rul-snow{position:absolute;top:-14px;color:#fff;opacity:.85;pointer-events:none;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh)}}
 </style>
 
@@ -420,7 +421,6 @@ function checkout(){
     </div>
     <div class="rulres" id="rulRes"></div>
     <div class="rulbtn" id="rulSpin" onclick="spinWheel()">КРУТИТЬ</div>
-    <div id="rulProg" style="display:none;text-align:center;color:var(--mut);font-size:13px;margin:8px auto 0;max-width:340px"></div>
     <div class="rulref">
       <div class="rulref-h">🎁 Твоя ссылка-приглашение</div>
       <div class="rulref-row"><input id="rulLink" readonly><div class="rulcopy" onclick="copyRef()">📋</div></div>
@@ -431,83 +431,54 @@ function checkout(){
 </div>
 <script>
 var RULP=["Скидка −5%","Скидка −10%","Скидка −15%","Мишка за 15⭐","Жидкость рандом","Попробовать ещё раз"];
-var rulRot=0, rulSpinning=false, rulReady=false;
-var RULST={inv:-1,avail:-1,uid:"",nonce:"",bu:""};
-function rulParams(){
+var rulRot=0, rulSpinning=false, rulReady=false, rulTok=null, rulPrize=-1;
+function rulTokParse(){
   try{
-    var q=new URLSearchParams(location.search);
-    if(q.get("wheel")!=="1")return false;
-    RULST.inv=parseInt(q.get("inv")||"-1",10);
-    RULST.avail=parseInt(q.get("avail")||"-1",10);
-    RULST.uid=q.get("uid")||"";
-    RULST.nonce=q.get("nonce")||"";
-    RULST.bu=q.get("bu")||"";
-    return true;
-  }catch(e){return false}
+    var t=(new URLSearchParams(location.search)).get("spin");
+    if(!t)return null;
+    var p=t.slice(0, t.lastIndexOf("."));
+    var a=p.split(".");
+    if(a.length!==3)return null;
+    var idx=parseInt(a[1],10);
+    if(isNaN(idx)||idx<0||idx>5)return null;
+    return {raw:t,prize:idx};
+  }catch(e){return null}
 }
-function rulUnlockText(){
+function rulInit(){
+  rulTok=rulTokParse();
   var b=document.getElementById("rulSpin");
-  var p=document.getElementById("rulProg");
-  if(p){
-    if(RULST.inv>=0){
-      var t="Приглашено "+RULST.inv+" из 7";
-      if(RULST.avail>0)t+=" · круток доступно: "+RULST.avail;
-      p.innerHTML=t;p.style.display="block";
-    }else{p.style.display="none";}
-  }
-  var ok=(RULST.inv>=7&&RULST.avail>0);
-  if(ok){
-    b.classList.remove("dis");
-    b.textContent="КРУТИТЬ · осталось "+RULST.avail;
-  }else{
+  var r=document.getElementById("rulRes");
+  if(!rulTok){
     b.classList.add("dis");
-    if(RULST.inv<0)b.textContent="🔒 Откройте рулетку из бота: /spin";
-    else if(RULST.inv<7)b.textContent="🔒 Пригласите ещё "+(7-RULST.inv)+" из 7";
-    else b.textContent="🔒 Крутки потрачены — пригласите ещё 7";
+    b.textContent="🔒 ЗАКРЫТО";
+    r.style.display="block";
+    r.innerHTML="Рулетка открывается у бота: напишите <b>/spin</b><br><small>Крутка — за каждые 7 приглашённых друзей, ссылка ниже.</small>";
+  }else{
+    rulPrize=rulTok.prize;
+    r.style.display="none";
   }
-  return ok;
-}
-function openRoulette(){
-  buildWheel(); rulSnow(); rulParams();
-  document.getElementById("rulOverlay").classList.add("on");
-  fillRef(); rulUnlockText();
-  try{Telegram.WebApp.expand()}catch(e){}
-}
-function refLink(){
-  if(RULST.uid&&RULST.bu)return "https://t.me/"+RULST.bu+"?start=ref_"+RULST.uid;
-  try{var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
-    if(u&&u.id)return "https://t.me/"+BOTUSER+"?start=ref_"+u.id;}catch(e){}
-  return "";
 }
 function spinWheel(){
   if(rulSpinning)return;
-  if(!rulUnlockText())return;
+  if(!rulTok){rulInit();return;}
   rulSpinning=true;
   document.getElementById("rulRes").style.display="none";
-  var RULW=[45,6,3,1,1,44],RULSUM=100;
-function rulPick(){var r=Math.random()*RULSUM,s=0;for(var i=0;i<RULW.length;i++){s+=RULW[i];if(r<s)return i}return RULW.length-1}
-var t=rulPick();
+  var t=rulPrize;
   rulRot=rulRot-(rulRot%360)+1440+(360-(t*60+30));
   document.getElementById("rulWheel").style.transform="rotate("+rulRot+"deg)";
   var b=document.getElementById("rulSpin");
   b.classList.add("dis");b.textContent="КРУТИМ…";
   setTimeout(function(){
     rulSpinning=false;
-    if(RULP[t]==="Попробовать ещё раз"){rulUnlockText();}
-    else{RULST.avail=Math.max(0,RULST.avail-1);rulUnlockText();}
+    b.classList.add("dis");
+    b.textContent="КРУТКА ИЗРАСХОДОВАНА — НОВАЯ: /SPIN";
     var r=document.getElementById("rulRes");
     r.style.display="block";
-    var extra=(RULP[t]==="Попробовать ещё раз")?"<br><small>Крутка не сгорела — крутите снова.</small>":"<br><small>Приз выдаёт бот — жмите «Забрать приз» ниже 👇</small>";
-    r.innerHTML="Колесо остановилось на секторе: <b>"+RULP[t]+"</b>"+extra;
+    r.innerHTML="Колесо остановилось на секторе: <b>"+RULP[t]+"</b><br><small>Жмите кнопку «Забрать приз у бота» — бот выдаст приз по вашей крутке.</small>";
   },7050);
 }
 function claimPrize(){
-  if(!RULST.nonce){
-    var msg="Откройте рулетку у бота командой /spin — оттуда приз выдаётся честно";
-    try{Telegram.WebApp.showAlert(msg)}catch(e){alert(msg)}
-    return;
-  }
-  var l="https://t.me/"+(RULST.bu||BOTUSER)+"?start=spin_"+RULST.nonce;
+  var l="https://t.me/"+BOTUSER+"?start="+(rulTok?("claim_"+rulTok.raw):"spin");
   try{Telegram.WebApp.openTelegramLink(l);return}catch(e){}
   window.open(l,"_blank");
 }
